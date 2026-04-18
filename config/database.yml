@@ -1,0 +1,35 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: localhost
+  port: 5432
+  username: postgres
+  password: User@123
+
+development:
+  <<: *default
+  database: banking_api_development
+
+test:
+  <<: *default
+  database: banking_api_test
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: banking_api_production
+    username: postgres
+    password: <%= ENV["BANKING_API_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: banking_api_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: banking_api_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: banking_api_production_cable
+    migrations_paths: db/cable_migrate
